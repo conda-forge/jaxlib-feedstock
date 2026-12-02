@@ -53,7 +53,7 @@ requirements:
     - unzip
     # Keep bazel listed twice here to help the migrators track dependencies
     - bazel
-    - bazel 9.2.*
+    - bazel >=9.3,<10
     - bazel-toolchain >=0.5.8
     # need protoc
     - libprotobuf
