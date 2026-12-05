@@ -21,5 +21,5 @@ test: native_and_emulated
 workflow_settings:
   free_disk_space: max
   pagefile_size:
-    - value: 15
-      os: linux
+  - os: linux
+    value: 15
