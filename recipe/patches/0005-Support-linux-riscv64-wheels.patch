@@ -1,0 +1,53 @@
+Support building the jaxlib wheel for linux-riscv64
+
+diff --git a/build/build.py b/build/build.py
+index 8da7b69..244c127 100755
+--- a/build/build.py
++++ b/build/build.py
+@@ -529,6 +529,7 @@ async def main():
+       "darwin_x86_64": "x86_64",
+       "ppc": "ppc64le",
+       "aarch64": "aarch64",
++      "riscv64": "riscv64",
+   }
+   if args.target_cpu is not None:
+     target_cpu = wheel_cpus[args.target_cpu]
+diff --git a/jaxlib/jax.bzl b/jaxlib/jax.bzl
+index 63870ed..bc314cf 100644
+--- a/jaxlib/jax.bzl
++++ b/jaxlib/jax.bzl
+@@ -82,6 +82,7 @@ PLATFORM_TAGS_DICT = {
+     ("Linux", "aarch64", "none"): ("manylinux_2_27", "aarch64"),
+     ("Linux", "aarch64", "cuda"): ("manylinux_2_27", "aarch64"),
+     ("Linux", "ppc64le", "none"): ("manylinux2014", "ppc64le"),
++    ("Linux", "riscv64", "none"): ("manylinux_2_39", "riscv64"),
+     ("Darwin", "x86_64", "none"): ("macosx_11_0", "x86_64"),
+     ("Darwin", "arm64", "none"): ("macosx_11_0", "arm64"),
+     ("Windows", "AMD64", "none"): ("win", "amd64"),
+@@ -657,6 +658,7 @@ def jax_wheel(
+             Label("//jaxlib/tools:macos_x86_64"): "x86_64",
+             Label("//jaxlib/tools:win_amd64"): "AMD64",
+             Label("//jaxlib/tools:linux_aarch64"): "aarch64",
++            Label("//jaxlib/tools:linux_riscv64"): "riscv64",
+             Label("//jaxlib/tools:linux_x86_64"): "x86_64",
+         }),
+         source_files = source_files,
+diff --git a/jaxlib/tools/BUILD.bazel b/jaxlib/tools/BUILD.bazel
+index 310a4e7..3ed4642 100644
+--- a/jaxlib/tools/BUILD.bazel
++++ b/jaxlib/tools/BUILD.bazel
+@@ -126,6 +126,14 @@ selects.config_setting_group(
+     ],
+ )
+ 
++selects.config_setting_group(
++    name = "linux_riscv64",
++    match_all = [
++        "@platforms//cpu:riscv64",
++        "@platforms//os:linux",
++    ],
++)
++
+ # Flags for the new wheel build rules.
+ 
+ string_flag(
