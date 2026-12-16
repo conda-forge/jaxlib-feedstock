@@ -25,6 +25,6 @@ cuda_compiler_version:
 - '12.9'                # [linux and not riscv64]
 
 github_actions_labels:
-- namespace-profile-16cpu-on-linux-64       # [linux64]
+- namespace-profile-16cpu-on-linux-64       # [linux64 or riscv64]
 - namespace-profile-16cpu-on-linux-aarch64   # [linux and aarch64]
 - namespace-profile-12cpu-on-osx-arm64      # [osx]
