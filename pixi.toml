@@ -263,15 +263,6 @@ description = "Debug jaxlib-feedstock with variant linux_riscv64_python3.14.____
 [feature.build.tasks."inspect-linux_riscv64_python3.14.____cp314"]
 cmd = "inspect_artifacts --recipe-dir recipe -m .ci_support/linux_riscv64_python3.14.____cp314.yaml"
 description = "List contents of jaxlib-feedstock packages built for variant linux_riscv64_python3.14.____cp314"
-[feature.build.tasks."build-linux_riscv64_python3.15.____cp315"]
-cmd = "rattler-build build --recipe recipe -m .ci_support/linux_riscv64_python3.15.____cp315.yaml --target-platform linux-riscv64"
-description = "Build jaxlib-feedstock with variant linux_riscv64_python3.15.____cp315 directly (without setup scripts)"
-[feature.build.tasks."debug-linux_riscv64_python3.15.____cp315"]
-cmd = "rattler-build debug setup --recipe recipe -m .ci_support/linux_riscv64_python3.15.____cp315.yaml --target-platform linux-riscv64"
-description = "Debug jaxlib-feedstock with variant linux_riscv64_python3.15.____cp315 directly (without setup scripts)"
-[feature.build.tasks."inspect-linux_riscv64_python3.15.____cp315"]
-cmd = "inspect_artifacts --recipe-dir recipe -m .ci_support/linux_riscv64_python3.15.____cp315.yaml"
-description = "List contents of jaxlib-feedstock packages built for variant linux_riscv64_python3.15.____cp315"
 [feature.build.tasks."build-osx_64_python3.12.____cpython"]
 cmd = "rattler-build build --recipe recipe -m .ci_support/osx_64_python3.12.____cpython.yaml --target-platform osx-64"
 description = "Build jaxlib-feedstock with variant osx_64_python3.12.____cpython directly (without setup scripts)"
