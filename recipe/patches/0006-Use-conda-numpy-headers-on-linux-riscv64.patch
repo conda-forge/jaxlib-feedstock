@@ -1,0 +1,102 @@
+Use the numpy headers of the conda package on linux-riscv64
+
+PyPI has no linux-riscv64 wheels for numpy.
+
+diff --git a/MODULE.bazel b/MODULE.bazel
+index c750144..734bda4 100644
+--- a/MODULE.bazel
++++ b/MODULE.bazel
+@@ -40,6 +40,7 @@ archive_override(
+     patches = [
+         "//third_party:xla/wsl_vmm_large_allocations.patch",
+         "//third_party:xla/conda-build-fixes.patch",
++        "//third_party:xla/conda-numpy.patch",
+     ],
+     strip_prefix = "xla-97b8433b3ed82b78b742f751d2c7f510e5d78d25",
+     urls = ["https://github.com/openxla/xla/archive/97b8433b3ed82b78b742f751d2c7f510e5d78d25.tar.gz"],
+diff --git a/jaxlib/jax.bzl b/jaxlib/jax.bzl
+index bc314cf..e3f3f0e 100644
+--- a/jaxlib/jax.bzl
++++ b/jaxlib/jax.bzl
+@@ -106,8 +106,8 @@ _py_deps = {
+     "opt_einsum": ["@pypi//opt_einsum"],
+     "pil": ["@pypi//pillow"],
+     "portpicker": ["//:pypi_optional_portpicker"],
+-    "ml_dtypes": ["@pypi//ml_dtypes"],
+-    "numpy": ["@pypi//numpy"],
++    "ml_dtypes": ["//third_party/conda_numpy:ml_dtypes"],
++    "numpy": ["//third_party/conda_numpy:numpy"],
+     "scipy": ["@pypi//scipy"],
+     "tensorflow_core": [],
+     "tensorstore": ["//:pypi_optional_tensorstore"],
+diff --git a/third_party/conda_numpy/BUILD.bazel b/third_party/conda_numpy/BUILD.bazel
+new file mode 100644
+index 0000000..ae769ea
+--- /dev/null
++++ b/third_party/conda_numpy/BUILD.bazel
+@@ -0,0 +1,42 @@
++# PyPI has no linux-riscv64 wheels for numpy and ml_dtypes. There, use the numpy
++# headers of the conda package, which build.sh copies to include/. The Python
++# packages are not needed to build the jaxlib wheel.
++load("@rules_cc//cc:cc_library.bzl", "cc_library")
++load("@rules_python//python:py_library.bzl", "py_library")
++
++package(default_visibility = ["//visibility:public"])
++
++cc_library(
++    name = "conda_headers",
++    hdrs = glob(
++        ["include/**/*.h"],
++        allow_empty = True,
++    ),
++    includes = ["include"],
++)
++
++py_library(name = "empty")
++
++alias(
++    name = "headers",
++    actual = select({
++        "@platforms//cpu:riscv64": ":conda_headers",
++        "//conditions:default": "@pypi//numpy:numpy_headers",
++    }),
++)
++
++alias(
++    name = "numpy",
++    actual = select({
++        "@platforms//cpu:riscv64": ":empty",
++        "//conditions:default": "@pypi//numpy",
++    }),
++)
++
++alias(
++    name = "ml_dtypes",
++    actual = select({
++        "@platforms//cpu:riscv64": ":empty",
++        "//conditions:default": "@pypi//ml_dtypes",
++    }),
++)
+diff --git a/third_party/xla/conda-numpy.patch b/third_party/xla/conda-numpy.patch
+new file mode 100644
+index 0000000..a97f464
+--- /dev/null
++++ b/third_party/xla/conda-numpy.patch
+@@ -0,0 +1,17 @@
++--- a/third_party/py/numpy/BUILD.bazel
+++++ b/third_party/py/numpy/BUILD.bazel
++@@ -4,12 +4,12 @@
++ 
++ alias(
++     name = "numpy",
++-    actual = "@pypi//numpy",
+++    actual = "@@//third_party/conda_numpy:numpy",
++ )
++ 
++ alias(
++     name = "headers",
++-    actual = "@pypi//numpy:numpy_headers",
+++    actual = "@@//third_party/conda_numpy:headers",
++ )
++ 
++ genrule(

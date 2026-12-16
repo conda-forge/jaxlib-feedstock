@@ -5,6 +5,12 @@ export JAX_RELEASE=$PKG_VERSION
 
 $RECIPE_DIR/add_py_toolchain.sh
 
+if [[ "${host_platform}" == "linux-riscv64" ]]; then
+  # PyPI has no linux-riscv64 wheels for numpy, build against the conda package.
+  mkdir -p third_party/conda_numpy/include
+  cp -r "${SP_DIR}/numpy/_core/include/numpy" third_party/conda_numpy/include/
+fi
+
 if [[ "${host_platform}" == osx-* ]]; then
   export LDFLAGS="${LDFLAGS} -lz -framework CoreFoundation -Xlinker -undefined -Xlinker dynamic_lookup"
   # Remove stdlib=libc++; this is the default and errors on C sources.

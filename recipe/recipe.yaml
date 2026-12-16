@@ -17,6 +17,7 @@ source:
     - patches/0003-Fix-CUDA-header-mappings.patch
     - patches/0004-re-enable-use_fast_cpp_protos-true.patch
     - patches/0005-Support-linux-riscv64-wheels.patch
+    - patches/0006-Use-conda-numpy-headers-on-linux-riscv64.patch
 
 build:
   number: ${{ build if cuda_compiler_version == "None" else build + 200 }}
