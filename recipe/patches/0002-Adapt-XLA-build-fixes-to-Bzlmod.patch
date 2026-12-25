@@ -1,42 +1,45 @@
-From 61732b0dcb50d496831b01338526c795c69266da Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Silvio Traversaro <silvio.traversaro@gbionics.ai>
 Date: Wed, 18 Nov 2026 15:52:01 -0500
-Subject: [PATCH] Adapt XLA build fixes to JAX 0.12.1 Bzlmod
+Subject: [PATCH] Adapt XLA build fixes to JAX 0.12.2 Bzlmod
 
-Preserve JAX's existing XLA archive patches and integrate
-the conda build fixes through the Bzlmod patch mechanism.
+Integrate the conda build fixes into JAX's XLA archive_override
+through the Bzlmod patch mechanism.
 
 Co-authored-by: Albert Yau <albert@mwyau.com>
 ---
- MODULE.bazel                            |   1 +
+ MODULE.bazel                            |   4 +
  third_party/xla/conda-build-fixes.patch | 217 ++++++++++++++++++++++++
- 2 files changed, 218 insertions(+)
+ 2 files changed, 221 insertions(+)
  create mode 100644 third_party/xla/conda-build-fixes.patch
 
 diff --git a/MODULE.bazel b/MODULE.bazel
-index 4f46bea..29bd728 100644
+index 4bbba1f..a42c698 100644
 --- a/MODULE.bazel
 +++ b/MODULE.bazel
-@@ -37,6 +37,7 @@ archive_override(
-     patch_strip = 1,
-     patches = [
-         "//third_party:xla/wsl_vmm_large_allocations.patch",
+@@ -44,6 +44,10 @@ archive_override(
+ bazel_dep(name = "xla")
+ archive_override(
+     module_name = "xla",
++    patch_strip = 1,
++    patches = [
 +        "//third_party:xla/conda-build-fixes.patch",
-     ],
-     strip_prefix = "xla-97b8433b3ed82b78b742f751d2c7f510e5d78d25",
-     urls = ["https://github.com/openxla/xla/archive/97b8433b3ed82b78b742f751d2c7f510e5d78d25.tar.gz"],
++    ],
+     integrity = "sha256-7an2Zn9NTGY0cwhGJScbTVnoMhHQKWEWXKYomIP8Jeo=",
+     strip_prefix = "xla-b154f08806fae95cdfba6c91c33957ce190d6003",
+     urls = ["https://github.com/openxla/xla/archive/b154f08806fae95cdfba6c91c33957ce190d6003.tar.gz"],
 diff --git a/third_party/xla/conda-build-fixes.patch b/third_party/xla/conda-build-fixes.patch
 new file mode 100644
-index 0000000..d15a0e9
+index 0000000..3fcf86f
 --- /dev/null
 +++ b/third_party/xla/conda-build-fixes.patch
 @@ -0,0 +1,217 @@
-+From 5eade54edf69ea22ebddcebc2c350fcf85ff3ea7 Mon Sep 17 00:00:00 2001
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 +From: Silvio Traversaro <silvio.traversaro@gbionics.ai>
 +Date: Wed, 18 Nov 2026 15:52:01 -0500
-+Subject: [PATCH] Adapt conda build fixes to XLA for JAX 0.12.1
++Subject: [PATCH] Adapt conda build fixes to XLA for JAX 0.12.2
 +
-+Retain conda system-library, oneDNN, logging, coordination and platform compatibility fixes on the XLA revision pinned by JAX 0.12.1. The RAFT Clang CUDA workaround is omitted because the improved fix is upstream in openxla/xla#51391.
++Retain conda system-library, oneDNN, logging, coordination and platform compatibility fixes on the XLA revision pinned by JAX 0.12.2. The RAFT Clang CUDA workaround is omitted because the improved fix is upstream in openxla/xla#51391.
 +
 +Co-authored-by: Albert Yau <albert@mwyau.com>
 +---
@@ -92,7 +95,7 @@ index 0000000..d15a0e9
 ++    visibility = ["//visibility:public"],
 ++)
 +diff --git a/third_party/mkl_dnn/workspace.bzl b/third_party/mkl_dnn/workspace.bzl
-+index de503be..920995c 100644
++index 19d6368..6746b19 100644
 +--- a/third_party/mkl_dnn/workspace.bzl
 ++++ b/third_party/mkl_dnn/workspace.bzl
 +@@ -21,6 +21,7 @@ def repo():
@@ -108,9 +111,9 @@ index 0000000..d15a0e9
 +         name = "onednn_async",
 +         build_file = "//third_party/mkl_dnn:mkldnn_v1_async.BUILD",
 ++        system_build_file = "//third_party/mkl_dnn:mkldnn_system.BUILD",
-+         sha256 = "3f2bc020ecc3d3ffcee48075d6bd0bf6894007b95a04bdf3531ebb0fd2ef00ac",
-+         strip_prefix = "oneDNN-3.14.1",
-+         urls = tf_mirror_urls("https://github.com/oneapi-src/oneDNN/archive/refs/tags/v3.14.1.tar.gz"),
++         sha256 = "ed509c84b9d73bacabff00e6aaedbde570568e26dedb129030fee9c8c196f168",
++         strip_prefix = "oneDNN-3.14.2",
++         urls = tf_mirror_urls("https://github.com/oneapi-src/oneDNN/archive/refs/tags/v3.14.2.tar.gz"),
 +diff --git a/third_party/repo.bzl b/third_party/repo.bzl
 +index e6b040c..624518f 100644
 +--- a/third_party/repo.bzl
@@ -126,10 +129,10 @@ index 0000000..d15a0e9
 + 
 + def _get_link_dict(ctx, link_files, build_file):
 +diff --git a/xla/pjrt/c/BUILD b/xla/pjrt/c/BUILD
-+index 5032ac1..5210782 100644
++index f2af6a8..805b48f 100644
 +--- a/xla/pjrt/c/BUILD
 ++++ b/xla/pjrt/c/BUILD
-+@@ -738,6 +738,7 @@ cc_library(
++@@ -754,6 +754,7 @@ cc_library(
 +         ":pjrt_c_api_macros",
 +         "@com_google_absl//absl/base",
 +         "@com_google_absl//absl/log:initialize",
@@ -163,10 +166,10 @@ index 0000000..d15a0e9
 +   return pjrt::gpu_plugin::GetGpuPjrtApi();
 + }
 +diff --git a/xla/python/BUILD b/xla/python/BUILD
-+index 41e70ea..2f462c8 100644
++index 17d5dab..4d42ba4 100644
 +--- a/xla/python/BUILD
 ++++ b/xla/python/BUILD
-+@@ -603,6 +603,7 @@ cc_library(
++@@ -674,6 +674,7 @@ cc_library(
 +     visibility = internal_visibility([":friends"]),
 +     deps = [
 +         "@com_google_absl//absl/log:initialize",
@@ -226,25 +229,25 @@ index 0000000..d15a0e9
 +         << "Using experimental recoverable task feature. The default shutdown "
 +            "barrier will only block non-recoverable tasks. If a synchronized "
 +diff --git a/xla/tsl/mkl/build_defs.bzl b/xla/tsl/mkl/build_defs.bzl
-+index 7149251..cf0cb87 100644
++index ee7a4f9..6985d80 100644
 +--- a/xla/tsl/mkl/build_defs.bzl
 ++++ b/xla/tsl/mkl/build_defs.bzl
-+@@ -112,6 +112,7 @@ def mkl_deps():
++@@ -114,6 +114,7 @@ def mkl_deps():
 +         Label("//xla/tsl:linux_aarch64_with_onednn_async"): ["@onednn_async_aarch64//:mkl_dnn"],
 +         Label("//xla/tsl/mkl:build_with_mkl_aarch64"): ["@mkl_dnn_acl_compatible//:mkl_dnn_acl"],
 +         Label("//xla/tsl:linux_x86_64"): ["@onednn_async//:mkl_dnn"],
 ++        Label("//xla/tsl:macos_x86_64"): ["@onednn//:mkl_dnn"],
++         # oneDNN is not built for Windows ARM64 (same as macOS arm64).
++         Label("//xla/tsl:windows_aarch64"): [],
 +         Label("//xla/tsl:windows"): ["@onednn_async//:mkl_dnn"],
-+         "//conditions:default": [],
-+     })
-+@@ -131,6 +132,7 @@ def mkl_dep():
++@@ -135,6 +136,7 @@ def mkl_dep():
 +         Label("//xla/tsl:linux_aarch64_with_onednn_async"): "@onednn_async_aarch64//:mkl_dnn",
 +         Label("//xla/tsl/mkl:build_with_mkl_aarch64"): "@mkl_dnn_acl_compatible//:mkl_dnn_acl",
 +         Label("//xla/tsl:linux_x86_64"): "@onednn_async//:mkl_dnn",
 ++        Label("//xla/tsl:macos_x86_64"): "@onednn//:mkl_dnn",
++         # oneDNN is not built for Windows ARM64 (same as macOS arm64).
++         Label("//xla/tsl:windows_aarch64"): "//xla/tsl/mkl:dummy_mkl_dnn",
 +         Label("//xla/tsl:windows"): "@onednn_async//:mkl_dnn",
-+         "//conditions:default": "//xla/tsl/mkl:dummy_mkl_dnn",
-+     })
 +-- 
 +2.53.0
 +

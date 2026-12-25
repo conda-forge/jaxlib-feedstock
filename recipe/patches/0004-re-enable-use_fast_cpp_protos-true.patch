@@ -1,17 +1,17 @@
-From 1b73c271372e0750b636025ef19d4aa1b816cf8e Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: "H. Vetinari" <h.vetinari@gmx.com>
 Date: Sun, 31 Aug 2025 13:28:45 +1100
-Subject: [PATCH 4/4] re-enable use_fast_cpp_protos=true
+Subject: [PATCH] re-enable use_fast_cpp_protos=true
 
 ---
  .bazelrc | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/.bazelrc b/.bazelrc
-index 012b595..25a7fbc 100644
+index 46be5ea..36c6908 100644
 --- a/.bazelrc
 +++ b/.bazelrc
-@@ -145,7 +145,7 @@ common --@rules_python//python/config_settings:precompile=force_disabled
+@@ -159,7 +159,7 @@ common --@rules_python//python/config_settings:precompile=force_disabled
  # of cc_binary shared libraries artifacts, which will mess with how we link
  # protobuf dependencies ourselves. By default this value is false, but some
  # projects enable it, which we don't want here.
@@ -20,3 +20,6 @@ index 012b595..25a7fbc 100644
  
  common:nonccl --define=no_nccl_support=true
  
+-- 
+2.53.0
+

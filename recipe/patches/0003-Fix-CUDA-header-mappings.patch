@@ -1,4 +1,4 @@
-From 00d566b71223ecd0109ea77fba5292e899f0068e Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Albert Yau <albert@mwyau.com>
 Date: Wed, 18 Nov 2026 15:52:01 -0500
 Subject: [PATCH] Fix CUDA header mappings for conda installations
@@ -6,23 +6,23 @@ Subject: [PATCH] Fix CUDA header mappings for conda installations
 ---
  MODULE.bazel                                  |   2 +
  third_party/BUILD.bazel                       |   2 +
- ...es_ml_toolchain_cuda_header_mappings.patch | 467 ++++++++++++++++++
- 3 files changed, 471 insertions(+)
+ ...es_ml_toolchain_cuda_header_mappings.patch | 474 ++++++++++++++++++
+ 3 files changed, 478 insertions(+)
  create mode 100644 third_party/rules_ml_toolchain_cuda_header_mappings.patch
 
 diff --git a/MODULE.bazel b/MODULE.bazel
-index 29bd728..c750144 100644
+index a42c698..6a4df5f 100644
 --- a/MODULE.bazel
 +++ b/MODULE.bazel
-@@ -25,6 +25,8 @@ bazel_dep(name = "zlib", version = "1.3.2")
+@@ -36,6 +36,8 @@ archive_override(
  bazel_dep(name = "rules_ml_toolchain")
  archive_override(
      module_name = "rules_ml_toolchain",
 +    patch_strip = 1,
 +    patches = ["//third_party:rules_ml_toolchain_cuda_header_mappings.patch"],
-     integrity = "sha256-P7BJQ3ExN21wEg+hITdln+PCAFJPiFe9QibjC+1ZXKc=",
-     strip_prefix = "rules_ml_toolchain-cd8176c0dd2ff1f2f8cf3fc8e098e2577d227235",
-     urls = ["https://github.com/google-ml-infra/rules_ml_toolchain/archive/cd8176c0dd2ff1f2f8cf3fc8e098e2577d227235.tar.gz"],
+     integrity = "sha256-VuIdIxMiIjt8o9XWVUYUCScNI0/hkLEOXmKreEQOiKs=",
+     strip_prefix = "rules_ml_toolchain-32f682250b7dec0dcce6fcfcd1b945f07cee9cb2",
+     urls = ["https://github.com/google-ml-infra/rules_ml_toolchain/archive/32f682250b7dec0dcce6fcfcd1b945f07cee9cb2.tar.gz"],
 diff --git a/third_party/BUILD.bazel b/third_party/BUILD.bazel
 index 510e9a5..4c6b76e 100644
 --- a/third_party/BUILD.bazel
@@ -35,12 +35,12 @@ index 510e9a5..4c6b76e 100644
 +exports_files(["rules_ml_toolchain_cuda_header_mappings.patch"])
 diff --git a/third_party/rules_ml_toolchain_cuda_header_mappings.patch b/third_party/rules_ml_toolchain_cuda_header_mappings.patch
 new file mode 100644
-index 0000000..43f49a4
+index 0000000..e7942ed
 --- /dev/null
 +++ b/third_party/rules_ml_toolchain_cuda_header_mappings.patch
-@@ -0,0 +1,467 @@
+@@ -0,0 +1,474 @@
 +diff --git a/gpu/cuda/build_defs.bzl.tpl b/gpu/cuda/build_defs.bzl.tpl
-+index 25b8c06..5bf7294 100644
++index de986f9..94832ee 100644
 +--- a/gpu/cuda/build_defs.bzl.tpl
 ++++ b/gpu/cuda/build_defs.bzl.tpl
 +@@ -196,12 +196,11 @@ def cuda_header_library(
@@ -84,7 +84,7 @@ index 0000000..43f49a4
 +     )
 + 
 +diff --git a/gpu/cuda/build_templates/cuda_crt.BUILD.tpl b/gpu/cuda/build_templates/cuda_crt.BUILD.tpl
-+index 27af74c..495299f 100644
++index a8ad2ed..2004fa7 100644
 +--- a/gpu/cuda/build_templates/cuda_crt.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_crt.BUILD.tpl
 +@@ -3,7 +3,11 @@ load("@rules_cc//cc:defs.bzl", "cc_library")
@@ -100,8 +100,8 @@ index 0000000..43f49a4
 + 
 + filegroup(
 +     name = "header_list",
-+@@ -15,11 +19,10 @@ filegroup(
-+     visibility = ["@local_config_cuda//cuda:__pkg__"],
++@@ -19,11 +23,10 @@ filegroup(
++     ],
 + )
 + 
 +-cc_library(
@@ -112,9 +112,9 @@ index 0000000..43f49a4
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 +diff --git a/gpu/cuda/build_templates/cuda_cublas.BUILD.tpl b/gpu/cuda/build_templates/cuda_cublas.BUILD.tpl
-+index 38475f7..f7a2737 100644
++index 9617018..18525ed 100644
 +--- a/gpu/cuda/build_templates/cuda_cublas.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_cublas.BUILD.tpl
 +@@ -2,9 +2,10 @@ load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library")
@@ -131,7 +131,7 @@ index 0000000..43f49a4
 + )
 + load(
 +     "@rules_ml_toolchain//gpu:nvidia_common_rules.bzl",
-+@@ -76,11 +77,10 @@ filegroup(
++@@ -104,11 +105,10 @@ filegroup(
 + )
 + 
 + 
@@ -143,9 +143,9 @@ index 0000000..43f49a4
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 +diff --git a/gpu/cuda/build_templates/cuda_cudart.BUILD.tpl b/gpu/cuda/build_templates/cuda_cudart.BUILD.tpl
-+index e5951e0..eb306ad 100644
++index 074deaa..b3562b4 100644
 +--- a/gpu/cuda/build_templates/cuda_cudart.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_cudart.BUILD.tpl
 +@@ -2,9 +2,10 @@ load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library")
@@ -162,8 +162,8 @@ index 0000000..43f49a4
 + )
 + load(
 +     "@rules_ml_toolchain//gpu:nvidia_common_rules.bzl",
-+@@ -167,11 +168,10 @@ filegroup(
-+     visibility = ["@local_config_cuda//cuda:__pkg__"],
++@@ -203,11 +204,10 @@ filegroup(
++     ],
 + )
 + 
 +-cc_library(
@@ -174,9 +174,9 @@ index 0000000..43f49a4
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 +diff --git a/gpu/cuda/build_templates/cuda_cufft.BUILD.tpl b/gpu/cuda/build_templates/cuda_cufft.BUILD.tpl
-+index 5fca0bb..9d6c6eb 100644
++index 821c1b4..6007f18 100644
 +--- a/gpu/cuda/build_templates/cuda_cufft.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_cufft.BUILD.tpl
 +@@ -2,9 +2,10 @@ load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library")
@@ -193,8 +193,8 @@ index 0000000..43f49a4
 + )
 + load(
 +     "@rules_ml_toolchain//gpu:nvidia_common_rules.bzl",
-+@@ -57,11 +58,10 @@ filegroup(
-+     visibility = ["@local_config_cuda//cuda:__pkg__"],
++@@ -81,11 +82,10 @@ filegroup(
++     ],
 + )
 + 
 +-cc_library(
@@ -205,9 +205,9 @@ index 0000000..43f49a4
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 +diff --git a/gpu/cuda/build_templates/cuda_cupti.BUILD.tpl b/gpu/cuda/build_templates/cuda_cupti.BUILD.tpl
-+index ea41504..f58d515 100644
++index 1be2685..e14112d 100644
 +--- a/gpu/cuda/build_templates/cuda_cupti.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_cupti.BUILD.tpl
 +@@ -3,6 +3,7 @@ load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library")
@@ -218,8 +218,8 @@ index 0000000..43f49a4
 +     "if_cuda_newer_than",
 +     "if_static_cuda",
 +     "if_version_equal_or_greater_than",
-+@@ -94,11 +95,10 @@ filegroup(
-+     visibility = ["@local_config_cuda//cuda:__pkg__"],
++@@ -116,11 +117,10 @@ filegroup(
++     ],
 + )
 + 
 +-cc_library(
@@ -230,9 +230,9 @@ index 0000000..43f49a4
 +-    includes = ["include/"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 +diff --git a/gpu/cuda/build_templates/cuda_curand.BUILD.tpl b/gpu/cuda/build_templates/cuda_curand.BUILD.tpl
-+index 07a360c..c3cbf55 100644
++index 818ccc3..f7b24b8 100644
 +--- a/gpu/cuda/build_templates/cuda_curand.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_curand.BUILD.tpl
 +@@ -3,6 +3,7 @@ load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library")
@@ -243,8 +243,8 @@ index 0000000..43f49a4
 +     "if_cuda_newer_than",
 +     "if_static_cuda",
 + )
-+@@ -41,11 +42,10 @@ filegroup(
-+     visibility = ["@local_config_cuda//cuda:__pkg__"],
++@@ -57,11 +58,10 @@ filegroup(
++     ],
 + )
 + 
 +-cc_library(
@@ -255,9 +255,9 @@ index 0000000..43f49a4
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 +diff --git a/gpu/cuda/build_templates/cuda_cusolver.BUILD.tpl b/gpu/cuda/build_templates/cuda_cusolver.BUILD.tpl
-+index 9a95cda..e03466d 100644
++index 10ac9b6..e1a4d2c 100644
 +--- a/gpu/cuda/build_templates/cuda_cusolver.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_cusolver.BUILD.tpl
 +@@ -3,6 +3,7 @@ load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library")
@@ -268,8 +268,8 @@ index 0000000..43f49a4
 +     "if_cuda_newer_than",
 +     "if_static_cuda",
 + )
-+@@ -68,11 +69,10 @@ filegroup(
-+     visibility = ["@local_config_cuda//cuda:__pkg__"],
++@@ -96,11 +97,10 @@ filegroup(
++     ],
 + )
 + 
 +-cc_library(
@@ -280,9 +280,9 @@ index 0000000..43f49a4
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 +diff --git a/gpu/cuda/build_templates/cuda_cusparse.BUILD.tpl b/gpu/cuda/build_templates/cuda_cusparse.BUILD.tpl
-+index f746a83..1bfd7ee 100644
++index 4d4121f..9365a73 100644
 +--- a/gpu/cuda/build_templates/cuda_cusparse.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_cusparse.BUILD.tpl
 +@@ -3,6 +3,7 @@ load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library")
@@ -293,8 +293,8 @@ index 0000000..43f49a4
 +     "if_cuda_newer_than",
 +     "if_static_cuda",
 + )
-+@@ -41,11 +42,10 @@ filegroup(
-+     visibility = ["@local_config_cuda//cuda:__pkg__"],
++@@ -57,11 +58,10 @@ filegroup(
++     ],
 + )
 + 
 +-cc_library(
@@ -305,9 +305,9 @@ index 0000000..43f49a4
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 +diff --git a/gpu/cuda/build_templates/cuda_nvcc.BUILD.tpl b/gpu/cuda/build_templates/cuda_nvcc.BUILD.tpl
-+index 4f62bd8..e35fa71 100644
++index 45c576b..ec99825 100644
 +--- a/gpu/cuda/build_templates/cuda_nvcc.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_nvcc.BUILD.tpl
 +@@ -4,6 +4,7 @@ licenses(["restricted"])  # NVIDIA proprietary license
@@ -318,8 +318,8 @@ index 0000000..43f49a4
 +     "if_static_cuda",
 + )
 + load(
-+@@ -105,11 +106,10 @@ filegroup(
-+     visibility = ["@local_config_cuda//cuda:__pkg__"],
++@@ -141,11 +142,10 @@ filegroup(
++     ],
 + )
 + 
 +-cc_library(
@@ -330,9 +330,9 @@ index 0000000..43f49a4
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 +diff --git a/gpu/cuda/build_templates/cuda_nvfatbin.BUILD.tpl b/gpu/cuda/build_templates/cuda_nvfatbin.BUILD.tpl
-+index 904a9a1..615994c 100644
++index bca84dd..448a8aa 100644
 +--- a/gpu/cuda/build_templates/cuda_nvfatbin.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_nvfatbin.BUILD.tpl
 +@@ -4,6 +4,7 @@ licenses(["restricted"])  # NVIDIA proprietary license
@@ -343,8 +343,8 @@ index 0000000..43f49a4
 +     "if_cuda_newer_than",
 +     "if_static_cuda",
 + )
-+@@ -43,9 +44,8 @@ filegroup(
-+     visibility = ["@local_config_cuda//cuda:__pkg__"],
++@@ -59,10 +60,9 @@ filegroup(
++     ],
 + )
 + 
 +-cc_library(
@@ -354,9 +354,10 @@ index 0000000..43f49a4
 +-    %{comment}includes = ["include"],
 ++    hdrs = [":header_list"],
 +     %{comment}strip_include_prefix = "include",
-+ )
++     tags = [
++         "cuda-only",
 +diff --git a/gpu/cuda/build_templates/cuda_nvjitlink.BUILD.tpl b/gpu/cuda/build_templates/cuda_nvjitlink.BUILD.tpl
-+index f2d7002..d437cac 100644
++index 4bfbb05..755933d 100644
 +--- a/gpu/cuda/build_templates/cuda_nvjitlink.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_nvjitlink.BUILD.tpl
 +@@ -3,6 +3,7 @@ load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library")
@@ -367,8 +368,8 @@ index 0000000..43f49a4
 +     "if_cuda_newer_than",
 +     "if_static_cuda",
 + )
-+@@ -41,11 +42,10 @@ filegroup(
-+     visibility = ["@local_config_cuda//cuda:__pkg__"],
++@@ -57,11 +58,10 @@ filegroup(
++     ],
 + )
 + 
 +-cc_library(
@@ -379,9 +380,9 @@ index 0000000..43f49a4
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 +diff --git a/gpu/cuda/build_templates/cuda_nvml.BUILD.tpl b/gpu/cuda/build_templates/cuda_nvml.BUILD.tpl
-+index 6c3e4bf..a1f46fe 100644
++index 4d40382..33b24e2 100644
 +--- a/gpu/cuda/build_templates/cuda_nvml.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_nvml.BUILD.tpl
 +@@ -1,4 +1,5 @@
@@ -390,8 +391,8 @@ index 0000000..43f49a4
 + 
 + licenses(["restricted"])  # NVIDIA proprietary license
 + 
-+@@ -8,11 +9,10 @@ filegroup(
-+     visibility = ["@local_config_cuda//cuda:__pkg__"],
++@@ -12,11 +13,10 @@ filegroup(
++     ],
 + )
 + 
 +-cc_library(
@@ -402,9 +403,9 @@ index 0000000..43f49a4
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 +diff --git a/gpu/cuda/build_templates/cuda_nvptxcompiler.BUILD.tpl b/gpu/cuda/build_templates/cuda_nvptxcompiler.BUILD.tpl
-+index 9772d88..052cdcc 100644
++index dcc8e37..4c686cc 100644
 +--- a/gpu/cuda/build_templates/cuda_nvptxcompiler.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_nvptxcompiler.BUILD.tpl
 +@@ -2,7 +2,11 @@ load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library")
@@ -420,8 +421,8 @@ index 0000000..43f49a4
 + 
 + %{multiline_comment}
 + cc_import(
-+@@ -26,8 +30,7 @@ filegroup(
-+     visibility = ["@local_config_cuda//cuda:__pkg__"],
++@@ -38,10 +42,9 @@ filegroup(
++     ],
 + )
 + 
 +-cc_library(
@@ -430,8 +431,10 @@ index 0000000..43f49a4
 +     hdrs = [":header_list"],
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
++     tags = [
++         "cuda-only",
 +diff --git a/gpu/cuda/build_templates/cuda_nvrtc.BUILD.tpl b/gpu/cuda/build_templates/cuda_nvrtc.BUILD.tpl
-+index 961860f..f332003 100644
++index 2e16e9b..cb69d71 100644
 +--- a/gpu/cuda/build_templates/cuda_nvrtc.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_nvrtc.BUILD.tpl
 +@@ -3,6 +3,7 @@ load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library")
@@ -442,7 +445,7 @@ index 0000000..43f49a4
 +     "if_cuda_newer_than",
 +     "if_static_nvrtc",
 + )
-+@@ -72,11 +73,10 @@ filegroup(
++@@ -104,11 +105,10 @@ filegroup(
 + )
 + 
 + 
@@ -454,9 +457,9 @@ index 0000000..43f49a4
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 +diff --git a/gpu/cuda/build_templates/cuda_nvtx.BUILD.tpl b/gpu/cuda/build_templates/cuda_nvtx.BUILD.tpl
-+index 86bc0be..1511c52 100644
++index 0ebd4f6..f5a4682 100644
 +--- a/gpu/cuda/build_templates/cuda_nvtx.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_nvtx.BUILD.tpl
 +@@ -1,4 +1,5 @@
@@ -465,7 +468,7 @@ index 0000000..43f49a4
 + 
 + licenses(["restricted"])  # NVIDIA proprietary license
 + 
-+@@ -13,11 +14,10 @@ filegroup(
++@@ -17,11 +18,10 @@ filegroup(
 + )
 + 
 + 
@@ -477,12 +480,12 @@ index 0000000..43f49a4
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 +diff --git a/gpu/cuda/build_templates/cuda_profiler.BUILD.tpl b/gpu/cuda/build_templates/cuda_profiler.BUILD.tpl
-+index a230d0a..02b862c 100644
++index 34f645f..189d2df 100644
 +--- a/gpu/cuda/build_templates/cuda_profiler.BUILD.tpl
 ++++ b/gpu/cuda/build_templates/cuda_profiler.BUILD.tpl
-+@@ -1,18 +1,20 @@
++@@ -1,10 +1,13 @@
 + load("@rules_cc//cc:defs.bzl", "cc_library")
 ++load("@local_config_cuda//cuda:build_defs.bzl", "cuda_header_library")
 + 
@@ -495,6 +498,10 @@ index 0000000..43f49a4
 +-    %{comment}srcs = glob(["include/**"]),
 ++    %{comment}srcs = glob(["include/cudaProfiler.h"]),
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
++     tags = [
++         "cuda-only",
++@@ -12,11 +15,10 @@ filegroup(
++     ],
 + )
 + 
 +-cc_library(
@@ -505,7 +512,7 @@ index 0000000..43f49a4
 +-    includes = ["include"],
 +     strip_include_prefix = "include",
 +     visibility = ["@local_config_cuda//cuda:__pkg__"],
-+ )
++     tags = [
 -- 
 2.53.0
 
