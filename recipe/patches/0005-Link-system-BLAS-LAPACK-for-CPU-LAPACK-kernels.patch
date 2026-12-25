@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: pb01ka <gaganpb08singh@gmail.com>
+Date: Fri, 25 Dec 2026 22:51:35 +0530
+Subject: [PATCH] Link jaxlib LAPACK kernels against system BLAS/LAPACK
+
+JAX 0.12.2 links the CPU LAPACK kernels against Netlib LAPACK compiled
+in ILP64 mode with the hermetic flang from rules_ml_toolchain, plus
+Eigen BLAS. Link the LP64 libblas/liblapack from the conda environment
+instead, which avoids the Fortran toolchain and keeps using the
+switchable conda-forge BLAS implementation that JAX previously reached
+through SciPy.
+---
+ jaxlib/cpu/BUILD | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/jaxlib/cpu/BUILD b/jaxlib/cpu/BUILD
+index 70868bf..0318e7f 100644
+--- a/jaxlib/cpu/BUILD
++++ b/jaxlib/cpu/BUILD
+@@ -58,10 +58,15 @@ cc_library(
+     name = "lapack_kernels_using_lapack",
+     srcs = ["lapack_kernels_using_lapack.cc"],
+     # compatible with libtpu
+-    copts = ["-DJAX_LAPACK_ILP64"],
++    # conda-forge: link the LP64 BLAS/LAPACK from the environment (as SciPy
++    # provided before) instead of compiling Netlib LAPACK with a downloaded
++    # Fortran toolchain.
++    linkopts = [
++        "-llapack",
++        "-lblas",
++    ],
+     deps = [
+         ":lapack_kernels",
+-        "@lapack",
+     ],
+     alwayslink = 1,
+ )
+-- 
+2.53.0
+

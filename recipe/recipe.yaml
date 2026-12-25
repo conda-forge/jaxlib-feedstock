@@ -16,6 +16,8 @@ source:
     - patches/0002-Adapt-XLA-build-fixes-to-Bzlmod.patch
     - patches/0003-Fix-CUDA-header-mappings.patch
     - patches/0004-re-enable-use_fast_cpp_protos-true.patch
+    # Use conda-forge BLAS/LAPACK instead of Netlib LAPACK built with a hermetic flang
+    - patches/0005-Link-system-BLAS-LAPACK-for-CPU-LAPACK-kernels.patch
 
 build:
   number: ${{ build if cuda_compiler_version == "None" else build + 200 }}
@@ -99,6 +101,9 @@ requirements:
     - openssl
     - zlib
     - re2
+    # linked by jaxlib's CPU LAPACK kernels (see patch 0005)
+    - libblas
+    - liblapack
     - if: (osx and x86_64) or linux
       then: onednn
     - if: linux and x86_64
