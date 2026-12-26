@@ -30,8 +30,12 @@ github_actions_labels:
 - namespace-profile-16cpu-on-linux-64
 libabseil:
 - '20260817'
+libblas:
+- 3.9.* *netlib
 libgrpc:
 - '1.85'
+liblapack:
+- 3.9.* *netlib
 libprotobuf:
 - 7.35.1
 nccl:

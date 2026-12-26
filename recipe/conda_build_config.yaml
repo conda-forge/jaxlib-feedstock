@@ -1,8 +1,8 @@
-# jaxlib wants clang on all platforms
-c_compiler:
-- clang
-cxx_compiler:
-- clangxx
+# jaxlib wants clang on all platforms; it is already the default on macOS
+c_compiler:             # [linux]
+- clang                 # [linux]
+cxx_compiler:           # [linux]
+- clangxx               # [linux]
 # On linux the pinning zips {c,cxx,fortran}_compiler_version with
 # c_stdlib_version and cuda_compiler_version, so overriding the compiler
 # versions requires fully implementing that zip. We provide the CPU and

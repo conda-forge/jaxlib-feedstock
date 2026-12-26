@@ -1,8 +1,8 @@
 schema_version: 1
 
 context:
-  version: "0.12.1"
-  build: 3
+  version: "0.12.2"
+  build: 0
 
 package:
   name: jaxlib
@@ -11,11 +11,13 @@ package:
 source:
   # only pull sources after upstream PyPI release...
   url: https://github.com/jax-ml/jax/archive/jax-v${{ version }}.tar.gz
-  sha256: be61de89ec651bd896544cab1bfb458286625c1749a73b0d143971eb5291d96a
+  sha256: e30e71b2598936c1fa0d2f435bc83105a0fbc2baa6da93d7036e7c78309336c4
   patches:
     - patches/0002-Adapt-XLA-build-fixes-to-Bzlmod.patch
     - patches/0003-Fix-CUDA-header-mappings.patch
     - patches/0004-re-enable-use_fast_cpp_protos-true.patch
+    # Use conda-forge BLAS/LAPACK instead of Netlib LAPACK built with a hermetic flang
+    - patches/0005-Link-system-BLAS-LAPACK-for-CPU-LAPACK-kernels.patch
 
 build:
   number: ${{ build if cuda_compiler_version == "None" else build + 200 }}
@@ -99,6 +101,9 @@ requirements:
     - openssl
     - zlib
     - re2
+    # linked by jaxlib's CPU LAPACK kernels (see patch 0005)
+    - libblas
+    - liblapack
     - if: (osx and x86_64) or linux
       then: onednn
     - if: linux and x86_64
